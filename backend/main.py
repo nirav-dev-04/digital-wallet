@@ -40,6 +40,10 @@ def create_app(db_path: str | None = None, seed_demo: bool = True) -> FastAPI:
         application.mount("/frontend", StaticFiles(directory=str(STATIC_DIR)), name="frontend")
 
     @application.get("/", include_in_schema=False)
+    @application.get("/cards", include_in_schema=False)
+    @application.get("/transfers", include_in_schema=False)
+    @application.get("/ledger", include_in_schema=False)
+    @application.get("/audit", include_in_schema=False)
     def serve_ui():
         return FileResponse(STATIC_DIR / "index.html")
 

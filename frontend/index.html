@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RupeeVault — Digital Wallet Ledger</title>
+  <title>RupeeVault — Digital Wallet Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -27,45 +27,21 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     @keyframes ledgerRowIn {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .ledger-row-enter {
-      animation: ledgerRowIn 250ms ease-out both;
-    }
+    .ledger-row-enter { animation: ledgerRowIn 240ms ease-out both; }
     @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateX(16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
     }
-    .toast-enter {
-      animation: toastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .balance-highlight-credit {
-      background-color: #ECFDF5;
-      transition: background-color 500ms ease-out;
-    }
-    .balance-highlight-debit {
-      background-color: #FEF2F2;
-      transition: background-color 500ms ease-out;
-    }
-    .ledger-fade {
-      transition: opacity 200ms ease-out;
+    .toast-enter { animation: toastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .balance-highlight-credit { background-color: #ECFDF5; transition: background-color 500ms ease-out; }
+    .balance-highlight-debit { background-color: #FEF2F2; transition: background-color 500ms ease-out; }
+    .card-sheen {
+      background-image: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 55%);
     }
   </style>
 </head>
@@ -73,36 +49,47 @@
   <!-- Top Sticky Navigation (h-14 / 56px) -->
   <header class="sticky top-0 z-30 h-14 backdrop-blur-md bg-white/90 border-b border-[#E2E8F0]">
     <div class="max-w-7xl mx-auto h-full px-6 flex items-center justify-between gap-4">
-      <!-- Left: Brand Mark + Sandbox Pill -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="14" rx="3" />
-            <path d="M3 10h18" />
-            <circle cx="16.5" cy="14.5" r="1.25" fill="currentColor" stroke="none" />
-          </svg>
-        </div>
-        <span class="text-sm font-semibold tracking-tight text-[#0F172A]">RupeeVault</span>
-        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wider uppercase bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]">
-          SANDBOX
-        </span>
+      <!-- Left: Brand + Route Tabs -->
+      <div class="flex items-center gap-6 min-w-0">
+        <a href="/" onclick="navigate(event, '/')" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-[#0F172A] flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="M3 10h18" />
+              <circle cx="16.5" cy="14.5" r="1.25" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <span class="text-sm font-semibold tracking-tight text-[#0F172A]">RupeeVault</span>
+          <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold tracking-wider uppercase bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]">
+            SANDBOX
+          </span>
+        </a>
+
+        <!-- Multi-Route Navigation -->
+        <nav id="mainNav" class="hidden md:flex items-center gap-1" aria-label="Primary">
+          <a href="/" data-route="/" onclick="navigate(event, '/')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center transition">Overview</a>
+          <a href="/cards" data-route="/cards" onclick="navigate(event, '/cards')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center transition">Virtual Cards</a>
+          <a href="/transfers" data-route="/transfers" onclick="navigate(event, '/transfers')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center transition">Transfers</a>
+          <a href="/ledger" data-route="/ledger" onclick="navigate(event, '/ledger')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center transition">Ledger</a>
+          <a href="/audit" data-route="/audit" onclick="navigate(event, '/audit')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center transition">Audit</a>
+        </nav>
       </div>
 
       <!-- Right: Active Wallet, Audit Pill, API Docs -->
       <div class="flex items-center gap-3 shrink-0">
-        <div id="navActiveWallet" class="hidden md:flex items-center gap-1.5 text-xs text-[#64748B] min-w-[180px] justify-end">
+        <div id="navActiveWallet" class="hidden lg:flex items-center gap-1.5 text-xs text-[#64748B] min-w-[160px] justify-end">
           <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
-          <span class="truncate">Loading wallet...</span>
+          <span class="truncate">Loading...</span>
         </div>
 
-        <button id="reconcileBadge" onclick="openAuditModal()"
-          class="h-7 min-w-[144px] px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-slate-300 transition active:scale-[0.985]">
+        <button id="reconcileBadge" onclick="navigate(event, '/audit')"
+          class="h-7 min-w-[140px] px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-slate-300 transition active:scale-[0.985]">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
           <span>Checking Audit...</span>
         </button>
 
         <a href="/docs" target="_blank" rel="noopener"
-          class="h-7 px-3 rounded-md text-xs font-medium inline-flex items-center gap-1 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] border border-transparent hover:border-[#E2E8F0] transition">
+          class="h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition">
           <span>API Docs</span>
           <span aria-hidden="true">↗</span>
         </a>
@@ -110,9 +97,18 @@
     </div>
   </header>
 
+  <!-- Mobile Route Bar -->
+  <div class="md:hidden border-b border-[#E2E8F0] bg-white px-4 py-2 flex items-center gap-1 overflow-x-auto">
+    <a href="/" data-route="/" onclick="navigate(event, '/')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center shrink-0 transition">Overview</a>
+    <a href="/cards" data-route="/cards" onclick="navigate(event, '/cards')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center shrink-0 transition">Virtual Cards</a>
+    <a href="/transfers" data-route="/transfers" onclick="navigate(event, '/transfers')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center shrink-0 transition">Transfers</a>
+    <a href="/ledger" data-route="/ledger" onclick="navigate(event, '/ledger')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center shrink-0 transition">Ledger</a>
+    <a href="/audit" data-route="/audit" onclick="navigate(event, '/audit')" class="nav-link h-8 px-3 rounded-md text-xs font-medium inline-flex items-center shrink-0 transition">Audit</a>
+  </div>
+
   <!-- Main Asymmetric 12-Column Grid -->
   <main class="max-w-7xl mx-auto px-6 py-6 grid grid-cols-12 gap-6 items-start">
-    <!-- Left Rail: Wallets Switcher + Progressive New Wallet Drawer -->
+    <!-- Persistent Left Rail: Wallets Switcher + Progressive New Wallet Drawer -->
     <aside class="col-span-12 lg:col-span-4 space-y-6">
       <section class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
         <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
@@ -126,7 +122,7 @@
           </button>
         </div>
 
-        <!-- Progressive Disclosure: Inline New Wallet Drawer -->
+        <!-- Inline New Wallet Drawer -->
         <div id="newWalletDrawer" class="hidden border-b border-[#E2E8F0] bg-[#F8FAFC] p-4">
           <form id="createWalletForm" onsubmit="createWallet(event)" class="space-y-3">
             <div class="flex items-center justify-between">
@@ -158,27 +154,24 @@
           </form>
         </div>
 
-        <!-- Wallets List -->
         <div id="walletsList" class="divide-y divide-[#E2E8F0] min-h-[220px]">
           <div class="p-6 text-xs text-[#64748B]">Loading accounts...</div>
         </div>
       </section>
     </aside>
 
-    <!-- Main Workspace (8 Columns) -->
+    <!-- Dynamic Route Workspace (8 Columns) -->
     <section class="col-span-12 lg:col-span-8 space-y-6">
-      <!-- Hero Balance Header Card -->
+      <!-- Persistent Hero Balance Header Card -->
       <div class="bg-white border border-[#E2E8F0] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="heroOwnerName" class="text-lg font-semibold tracking-tight text-[#0F172A] truncate">—</h1>
-            <span id="heroAccountType" class="px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wider uppercase bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]">
-              —
-            </span>
+            <span id="heroAccountType" class="px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wider uppercase bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]">—</span>
           </div>
           <div class="mt-1 flex items-center gap-2">
             <span id="heroAccountId" class="text-xs font-mono text-[#64748B]">@—</span>
-            <button id="copyHeroIdBtn" onclick="copyText(selectedWalletId, this)" title="Copy account ID"
+            <button onclick="copyText(selectedWalletId, this)" title="Copy account ID"
               class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -188,7 +181,6 @@
             </button>
           </div>
         </div>
-
         <div class="sm:text-right shrink-0">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Available Balance</div>
           <div id="heroBalanceBox" class="mt-1 inline-block px-2 py-0.5 -mx-2 rounded-lg transition-colors duration-500">
@@ -197,757 +189,14 @@
         </div>
       </div>
 
-      <!-- 2-Column Action Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Add Bank Funds Card -->
-        <div class="bg-white border border-[#E2E8F0] rounded-xl p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Add Bank Funds</h2>
-              <span class="text-[11px] font-mono text-[#64748B]">BANK → WALLET</span>
-            </div>
-            <form id="topupForm" onsubmit="topUp(event)" class="space-y-4">
-              <div>
-                <label for="topupAccount" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">Destination Wallet</label>
-                <select id="topupAccount" required
-                  class="w-full min-w-0 h-10 px-3 rounded-lg bg-white border border-[#E2E8F0] text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]"></select>
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="topupAmount" class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Amount</label>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="setAmount('topupAmount', 100)" class="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] transition">+₹100</button>
-                    <button type="button" onclick="setAmount('topupAmount', 500)" class="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] transition">+₹500</button>
-                    <button type="button" onclick="setAmount('topupAmount', 2000)" class="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] transition">+₹2,000</button>
-                  </div>
-                </div>
-                <div class="relative">
-                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-[#64748B] select-none">₹</span>
-                  <input id="topupAmount" type="number" step="0.01" min="0.01" value="500" required
-                    class="w-full h-10 pl-7 pr-3 rounded-lg bg-white border border-[#E2E8F0] text-sm tabular-nums text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
-                </div>
-              </div>
-              <div>
-                <label for="topupRef" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">Reference</label>
-                <input id="topupRef" value="UPI / IMPS Top-Up" placeholder="UPI / IMPS Top-Up"
-                  class="w-full h-10 px-3 rounded-lg bg-white border border-[#E2E8F0] text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
-              </div>
-              <button id="topupBtn" type="submit"
-                class="w-full h-10 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-medium transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
-                Add Funds
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Send Payment Card -->
-        <div class="bg-white border border-[#E2E8F0] rounded-xl p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Send Payment</h2>
-              <span class="text-[11px] font-mono text-[#64748B]">P2P / SHOP</span>
-            </div>
-            <div class="space-y-4">
-              <div class="space-y-3">
-                <div>
-                  <label for="payFrom" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">From</label>
-                  <select id="payFrom"
-                    class="w-full min-w-0 h-10 px-3 rounded-lg bg-white border border-[#E2E8F0] text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]"></select>
-                </div>
-                <div>
-                  <label for="payTo" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">To</label>
-                  <select id="payTo"
-                    class="w-full min-w-0 h-10 px-3 rounded-lg bg-white border border-[#E2E8F0] text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]"></select>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="payAmount" class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Amount</label>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="setAmount('payAmount', 50)" class="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] transition">₹50</button>
-                    <button type="button" onclick="setAmount('payAmount', 150)" class="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] transition">₹150</button>
-                    <button type="button" onclick="setAmount('payAmount', 500)" class="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] transition">₹500</button>
-                  </div>
-                </div>
-                <div class="relative">
-                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-[#64748B] select-none">₹</span>
-                  <input id="payAmount" type="number" step="0.01" min="0.01" value="150"
-                    class="w-full h-10 pl-7 pr-3 rounded-lg bg-white border border-[#E2E8F0] text-sm tabular-nums text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
-                </div>
-              </div>
-
-              <div>
-                <label for="payRef" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">Reference</label>
-                <input id="payRef" value="Chai & Maskabun" placeholder="Chai & Maskabun"
-                  class="w-full h-10 px-3 rounded-lg bg-white border border-[#E2E8F0] text-sm text-[#0F172A] focus:outline-none focus:border-[#0F172A]" />
-              </div>
-
-              <button id="payBtn" type="button" onclick="sendPayment(false)"
-                class="w-full h-10 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-medium transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
-                Send Payment
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Reliability & Concurrency Stress Lab Strip -->
-      <div class="bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div class="space-y-1">
-            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Reliability &amp; Concurrency Stress Lab</h2>
-            <p class="text-xs text-[#64748B]">
-              Verifies <span class="font-medium text-[#0F172A]">Idempotency-Key</span> deduplication and atomic <span class="font-medium text-[#0F172A]">balance &ge; 0</span> locking under parallel load.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="retryBtn" type="button" onclick="sendPayment(true)"
-              class="h-9 px-3.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-medium text-[#0F172A] transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
-              Simulate Retry (2× Same Key)
-            </button>
-            <button id="stormBtn" type="button" onclick="runConcurrentStorm()"
-              class="h-9 px-3.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-medium text-[#0F172A] transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
-              20× Concurrent Storm
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Double-Entry Ledger Table -->
-      <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Double-Entry Ledger</h2>
-            <p id="historySubtitle" class="text-xs text-[#64748B] mt-0.5">Immutable DEBIT &amp; CREDIT entries for every rupee</p>
-          </div>
-          <span id="ledgerCountPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium tabular-nums bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]">
-            0 entries
-          </span>
-        </div>
-
-        <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="sticky top-0 z-10 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-              <tr>
-                <th class="py-3 pl-6 pr-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Type</th>
-                <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Entry</th>
-                <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Counterparty</th>
-                <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] text-right">Amount</th>
-                <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] text-right">Balance After</th>
-                <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Reference</th>
-                <th class="py-3 pl-3 pr-6 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Idempotency Key</th>
-              </tr>
-            </thead>
-            <tbody id="historyBody" class="divide-y divide-[#E2E8F0] ledger-fade text-xs"></tbody>
-          </table>
-        </div>
-      </div>
+      <!-- Route View Container -->
+      <div id="routeView" class="space-y-6"></div>
     </section>
   </main>
-
-  <!-- Reconciliation Audit Modal -->
-  <div id="auditModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]" onclick="if (event.target === this) closeAuditModal()">
-    <div class="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-semibold text-[#0F172A]">System Reconciliation Audit</h3>
-          <p class="text-xs text-[#64748B] mt-0.5">Live end-of-day double-entry invariant verification</p>
-        </div>
-        <button onclick="closeAuditModal()" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition" aria-label="Close modal">
-          ✕
-        </button>
-      </div>
-      <div id="auditModalBody" class="p-6 space-y-3 text-xs"></div>
-      <div class="px-6 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-end gap-3">
-        <button onclick="loadReconcile(true)" class="h-9 px-4 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition active:scale-[0.985]">
-          Re-run Audit
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Bottom-Right Slide-In Toast Stack -->
   <div id="toastStack" class="fixed bottom-6 right-6 z-50 w-full max-w-sm space-y-3 pointer-events-none"></div>
 
-  <script>
-    let wallets = [];
-    let selectedWalletId = null;
-    let lastKnownBalances = {};
-    let lastReconcileData = null;
-
-    const SPINNER_SVG = `<svg class="w-4 h-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg>`;
-
-    function genKey(prefix = "req") {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function getInitials(name) {
-      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-      if (parts.length === 0) return "??";
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-
-    function setAmount(inputId, value) {
-      const el = document.getElementById(inputId);
-      el.value = value;
-      el.focus();
-    }
-
-    function toggleNewWalletDrawer(force) {
-      const drawer = document.getElementById("newWalletDrawer");
-      const open = typeof force === "boolean" ? force : drawer.classList.contains("hidden");
-      drawer.classList.toggle("hidden", !open);
-      if (open) document.getElementById("newId").focus();
-    }
-
-    function setButtonBusy(btnId, busy, busyLabel, defaultLabel) {
-      const btn = document.getElementById(btnId);
-      if (!btn) return;
-      btn.disabled = busy;
-      btn.classList.toggle("opacity-80", busy);
-      btn.classList.toggle("cursor-not-allowed", busy);
-      btn.innerHTML = busy ? `${SPINNER_SVG}<span>${escapeHtml(busyLabel)}</span>` : defaultLabel;
-    }
-
-    function formatRupees(paise) {
-      const sign = paise < 0 ? "-" : "";
-      const abs = Math.abs(Math.round(paise));
-      const rupees = Math.floor(abs / 100);
-      const dec = String(abs % 100).padStart(2, "0");
-      return `${sign}₹${rupees.toLocaleString("en-IN")}.${dec}`;
-    }
-
-    function animateHeroBalance(targetPaise, prevPaise) {
-      const valEl = document.getElementById("heroBalanceValue");
-      const boxEl = document.getElementById("heroBalanceBox");
-      if (prevPaise === undefined || prevPaise === targetPaise) {
-        valEl.textContent = formatRupees(targetPaise);
-        return;
-      }
-
-      const delta = targetPaise - prevPaise;
-      boxEl.classList.remove("balance-highlight-credit", "balance-highlight-debit");
-      void boxEl.offsetWidth;
-      boxEl.classList.add(delta > 0 ? "balance-highlight-credit" : "balance-highlight-debit");
-      setTimeout(() => {
-        boxEl.classList.remove("balance-highlight-credit", "balance-highlight-debit");
-      }, 550);
-
-      const duration = 350;
-      const start = performance.now();
-      const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
-
-      function frame(now) {
-        const progress = Math.min(1, (now - start) / duration);
-        const current = prevPaise + delta * easeOutExpo(progress);
-        valEl.textContent = formatRupees(current);
-        if (progress < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          valEl.textContent = formatRupees(targetPaise);
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    function copyText(text, btnEl) {
-      if (!text) return;
-      navigator.clipboard?.writeText(text);
-      if (btnEl) {
-        const original = btnEl.innerHTML;
-        btnEl.innerHTML = `<span class="text-[#059669] font-medium">Copied</span>`;
-        setTimeout(() => {
-          btnEl.innerHTML = original;
-        }, 1200);
-      }
-    }
-
-    function pushToast({ title, badgeText, badgeType = "success", txId = null, detail = null, rawJson = null }) {
-      const stack = document.getElementById("toastStack");
-      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const badgeStyles = {
-        success: "bg-[#ECFDF5] text-[#059669]",
-        replay: "bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0]",
-        error: "bg-[#FEF2F2] text-[#DC2626]",
-      };
-
-      const toast = document.createElement("div");
-      toast.id = id;
-      toast.className = "pointer-events-auto toast-enter bg-white border border-[#E2E8F0] rounded-xl shadow-lg p-4 text-xs";
-      toast.innerHTML = `
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0 space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-semibold text-[#0F172A]">${escapeHtml(title)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeStyles[badgeType] || badgeStyles.success}">
-                ${escapeHtml(badgeText)}
-              </span>
-            </div>
-            ${txId ? `<div class="font-mono text-[11px] text-[#64748B] truncate">tx_id: ${escapeHtml(txId)}</div>` : ""}
-            ${detail ? `<div class="text-[#64748B] leading-relaxed">${escapeHtml(detail)}</div>` : ""}
-          </div>
-          <button onclick="document.getElementById('${id}')?.remove()" class="text-[#64748B] hover:text-[#0F172A] px-1 shrink-0" aria-label="Dismiss">✕</button>
-        </div>
-        ${rawJson ? `
-          <details class="mt-2.5 pt-2.5 border-t border-[#E2E8F0]">
-            <summary class="cursor-pointer text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] select-none">View Raw JSON</summary>
-            <pre class="mt-2 p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[11px] text-[#0F172A] overflow-x-auto max-h-44">${escapeHtml(JSON.stringify(rawJson, null, 2))}</pre>
-          </details>
-        ` : ""}
-      `;
-      stack.prepend(toast);
-      while (stack.children.length > 4) {
-        stack.lastElementChild.remove();
-      }
-      setTimeout(() => {
-        document.getElementById(id)?.remove();
-      }, 9000);
-    }
-
-    async function api(path, options = {}) {
-      const res = await fetch(path, options);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const err = new Error(data.detail || `HTTP ${res.status}`);
-        err.payload = data;
-        throw err;
-      }
-      return data;
-    }
-
-    async function loadWallets() {
-      wallets = await api("/api/v1/wallets");
-      if (!selectedWalletId || !wallets.find(w => w.account_id === selectedWalletId)) {
-        const nirav = wallets.find(w => w.account_id === "nirav");
-        selectedWalletId = nirav ? nirav.account_id : (wallets[0]?.account_id || null);
-      }
-
-      const listEl = document.getElementById("walletsList");
-      if (wallets.length === 0) {
-        listEl.innerHTML = `<div class="p-6 text-xs text-[#64748B]">No wallets found. Create one above.</div>`;
-      } else {
-        listEl.innerHTML = wallets.map(w => {
-          const active = w.account_id === selectedWalletId;
-          const initials = getInitials(w.owner_name);
-          const avatarStyle = w.account_type === "SHOP"
-            ? "bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0]"
-            : "bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]";
-          return `
-            <button onclick="selectWallet('${escapeHtml(w.account_id)}')"
-              class="relative w-full text-left px-6 py-4 flex items-center justify-between gap-3 transition duration-200 ease-out hover:bg-[#F8FAFC] ${
-                active ? "bg-[#F8FAFC]" : "bg-white"
-              }">
-              <span class="absolute left-0 top-0 bottom-0 w-[3px] transition-opacity duration-200 ${active ? "bg-[#0F172A] opacity-100" : "opacity-0"}"></span>
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${avatarStyle}">
-                  ${escapeHtml(initials)}
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm font-medium text-[#0F172A] truncate">${escapeHtml(w.owner_name)}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase bg-[#F1F5F9] text-[#64748B]">
-                      ${escapeHtml(w.account_type)}
-                    </span>
-                  </div>
-                  <div class="text-xs font-mono text-[#64748B] truncate">@${escapeHtml(w.account_id)}</div>
-                </div>
-              </div>
-              <div class="text-sm font-semibold tabular-nums text-[#0F172A] shrink-0">
-                ${formatRupees(w.balance_paise)}
-              </div>
-            </button>
-          `;
-        }).join("");
-      }
-
-      // Sync selects without truncating long shop names
-      const optionsHtml = wallets.map(w =>
-        `<option value="${escapeHtml(w.account_id)}">${escapeHtml(w.owner_name)} (@${escapeHtml(w.account_id)})</option>`
-      ).join("");
-
-      const topupSel = document.getElementById("topupAccount");
-      const fromSel = document.getElementById("payFrom");
-      const toSel = document.getElementById("payTo");
-      const prevTopup = topupSel.value;
-      const prevFrom = fromSel.value;
-      const prevTo = toSel.value;
-
-      topupSel.innerHTML = optionsHtml;
-      fromSel.innerHTML = optionsHtml;
-      toSel.innerHTML = optionsHtml;
-
-      if (prevTopup && wallets.some(w => w.account_id === prevTopup)) topupSel.value = prevTopup;
-      else if (selectedWalletId) topupSel.value = selectedWalletId;
-
-      if (prevFrom && wallets.some(w => w.account_id === prevFrom)) fromSel.value = prevFrom;
-      else if (selectedWalletId) fromSel.value = selectedWalletId;
-
-      if (prevTo && wallets.some(w => w.account_id === prevTo)) {
-        toSel.value = prevTo;
-      } else {
-        const shop = wallets.find(w => w.account_id === "chai_shop") || wallets.find(w => w.account_id !== fromSel.value);
-        if (shop) toSel.value = shop.account_id;
-      }
-
-      // Update Hero + Top Nav
-      const activeWallet = wallets.find(w => w.account_id === selectedWalletId);
-      if (activeWallet) {
-        document.getElementById("heroOwnerName").textContent = activeWallet.owner_name;
-        document.getElementById("heroAccountType").textContent = activeWallet.account_type;
-        document.getElementById("heroAccountId").textContent = `@${activeWallet.account_id}`;
-        document.getElementById("navActiveWallet").innerHTML =
-          `<span class="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0"></span><span class="truncate">Active: <strong class="font-medium text-[#0F172A]">${escapeHtml(activeWallet.owner_name)}</strong> • <span class="font-mono">@${escapeHtml(activeWallet.account_id)}</span></span>`;
-
-        const prevBal = lastKnownBalances[activeWallet.account_id];
-        animateHeroBalance(activeWallet.balance_paise, prevBal);
-        lastKnownBalances[activeWallet.account_id] = activeWallet.balance_paise;
-      }
-
-      wallets.forEach(w => {
-        if (w.account_id !== selectedWalletId) {
-          lastKnownBalances[w.account_id] = w.balance_paise;
-        }
-      });
-    }
-
-    async function selectWallet(id) {
-      if (id === selectedWalletId) return;
-      selectedWalletId = id;
-      const tbody = document.getElementById("historyBody");
-      tbody.style.opacity = "0.4";
-      await loadWallets();
-      await loadHistory();
-      tbody.style.opacity = "1";
-    }
-
-    async function loadHistory() {
-      if (!selectedWalletId) return;
-      const data = await api(`/api/v1/wallets/${selectedWalletId}/history`);
-      document.getElementById("historySubtitle").textContent =
-        `Showing immutable entries for ${data.wallet.owner_name} (@${data.wallet.account_id})`;
-      document.getElementById("ledgerCountPill").textContent =
-        `${data.entries.length} ${data.entries.length === 1 ? "entry" : "entries"}`;
-
-      const tbody = document.getElementById("historyBody");
-      if (data.entries.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="7" class="py-12 px-6 text-center">
-              <div class="max-w-xs mx-auto space-y-1">
-                <div class="text-sm font-medium text-[#0F172A]">No ledger entries yet</div>
-                <p class="text-xs text-[#64748B]">Add bank funds or send a payment to record your first double-entry transaction.</p>
-              </div>
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = data.entries.map((e, idx) => {
-        const isCredit = e.entry_type === "CREDIT";
-        const keyStr = String(e.idempotency_key || "");
-        const shortKey = keyStr.length > 16 ? `${keyStr.slice(0, 14)}…` : keyStr;
-        const amountPaise = Math.abs(Number(e.delta_paise || 0));
-        const balAfterPaise = Math.round(parseFloat(e.balance_after_rupees) * 100);
-        return `
-          <tr class="ledger-row-enter hover:bg-[#F8FAFC] transition-colors" style="animation-delay: ${Math.min(idx * 20, 140)}ms">
-            <td class="py-3 pl-6 pr-3 font-mono text-[11px] text-[#0F172A] whitespace-nowrap">${escapeHtml(e.tx_type)}</td>
-            <td class="py-3 px-3 whitespace-nowrap">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                isCredit ? "bg-[#ECFDF5] text-[#059669]" : "bg-[#FEF2F2] text-[#DC2626]"
-              }">${escapeHtml(e.entry_type)}</span>
-            </td>
-            <td class="py-3 px-3 font-mono text-xs text-[#0F172A] whitespace-nowrap">@${escapeHtml(e.counterparty)}</td>
-            <td class="py-3 px-3 text-right font-mono font-medium tabular-nums whitespace-nowrap ${isCredit ? "text-[#059669]" : "text-[#DC2626]"}">
-              ${isCredit ? "+" : "-"}${formatRupees(amountPaise)}
-            </td>
-            <td class="py-3 px-3 text-right font-mono tabular-nums text-[#0F172A] whitespace-nowrap">
-              ${formatRupees(balAfterPaise)}
-            </td>
-            <td class="py-3 px-3 text-xs text-[#64748B] max-w-[180px] truncate">${escapeHtml(e.reference || "—")}</td>
-            <td class="py-3 pl-3 pr-6 whitespace-nowrap">
-              <button type="button" onclick="copyText('${escapeHtml(keyStr)}', this)" title="${escapeHtml(keyStr)}"
-                class="px-2 py-0.5 rounded bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] font-mono text-[11px] text-[#64748B] hover:text-[#0F172A] transition">
-                ${escapeHtml(shortKey)}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function loadReconcile(renderModal = false) {
-      const r = await api("/api/v1/audit/reconcile");
-      lastReconcileData = r;
-      const badge = document.getElementById("reconcileBadge");
-      if (r.status === "PASSED") {
-        badge.className = "h-7 min-w-[144px] px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-emerald-200 hover:border-emerald-300 transition active:scale-[0.985]";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span><span>Audit: BALANCED</span>`;
-      } else {
-        badge.className = "h-7 min-w-[144px] px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 bg-[#FEF2F2] text-[#DC2626] border border-red-200 hover:border-red-300 transition active:scale-[0.985]";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span><span>Audit: DRIFT</span>`;
-      }
-      if (renderModal) renderAuditModalContent();
-    }
-
-    function renderAuditModalContent() {
-      const r = lastReconcileData;
-      if (!r) return;
-      const checks = [
-        {
-          label: "Global Double-Entry Conservation",
-          desc: "SUM(all ledger_entries.delta_paise) == 0",
-          ok: r.global_ledger_sum_paise === 0,
-          value: `${r.global_ledger_sum_paise} paise`,
-        },
-        {
-          label: "Bank Inflow = Total Wallet Balances",
-          desc: "External bank pool mirrors all USER & SHOP balances",
-          ok: r.total_bank_inflow_rupees === r.total_wallet_balances_rupees,
-          value: `₹${r.total_bank_inflow_rupees} == ₹${r.total_wallet_balances_rupees}`,
-        },
-        {
-          label: "Zero Negative Wallet Balances",
-          desc: "No USER or SHOP account below ₹0.00",
-          ok: (r.negative_accounts || []).length === 0,
-          value: `${(r.negative_accounts || []).length} violations`,
-        },
-        {
-          label: "Account Balance vs. Ledger Sum",
-          desc: "Every account.balance_paise matches its ledger history",
-          ok: (r.mismatched_accounts || []).length === 0,
-          value: `${(r.mismatched_accounts || []).length} mismatches`,
-        },
-        {
-          label: "2× Ledger Entries per Transaction",
-          desc: "Every transaction writes 1 DEBIT + 1 CREDIT row",
-          ok: r.total_ledger_entries === r.total_transactions * 2,
-          value: `${r.total_ledger_entries} entries / ${r.total_transactions} txns`,
-        },
-      ];
-
-      document.getElementById("auditModalBody").innerHTML = checks.map(c => `
-        <div class="p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="font-medium text-[#0F172A]">${escapeHtml(c.label)}</div>
-            <div class="text-[11px] font-mono text-[#64748B] truncate">${escapeHtml(c.desc)}</div>
-          </div>
-          <div class="text-right shrink-0 space-y-1">
-            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium ${
-              c.ok ? "bg-[#ECFDF5] text-[#059669]" : "bg-[#FEF2F2] text-[#DC2626]"
-            }">${c.ok ? "PASS" : "FAIL"}</span>
-            <div class="text-[11px] font-mono tabular-nums text-[#64748B]">${escapeHtml(c.value)}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function openAuditModal() {
-      renderAuditModalContent();
-      document.getElementById("auditModal").classList.remove("hidden");
-    }
-
-    function closeAuditModal() {
-      document.getElementById("auditModal").classList.add("hidden");
-    }
-
-    async function createWallet(e) {
-      e.preventDefault();
-      setButtonBusy("createWalletBtn", true, "Creating...", "Create Wallet");
-      try {
-        const w = await api("/api/v1/wallets", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            account_id: document.getElementById("newId").value.trim(),
-            owner_name: document.getElementById("newName").value.trim(),
-            account_type: document.getElementById("newType").value,
-          }),
-        });
-        selectedWalletId = w.account_id;
-        e.target.reset();
-        toggleNewWalletDrawer(false);
-        pushToast({
-          title: `Created ${w.account_type} Wallet`,
-          badgeText: "Executed",
-          badgeType: "success",
-          detail: `${w.owner_name} (@${w.account_id}) is ready`,
-          rawJson: w,
-        });
-        await refreshAll();
-      } catch (err) {
-        pushToast({
-          title: "Create Wallet Failed",
-          badgeText: "Error",
-          badgeType: "error",
-          detail: err.message,
-          rawJson: err.payload || null,
-        });
-      } finally {
-        setButtonBusy("createWalletBtn", false, "", "Create Wallet");
-      }
-    }
-
-    async function topUp(e) {
-      e.preventDefault();
-      const accountId = document.getElementById("topupAccount").value;
-      const amount = parseFloat(document.getElementById("topupAmount").value);
-      const ref = document.getElementById("topupRef").value.trim() || "UPI / IMPS Top-Up";
-      const key = genKey("topup");
-
-      setButtonBusy("topupBtn", true, "Adding Funds...", "Add Funds");
-      try {
-        const tx = await api(`/api/v1/wallets/${accountId}/topup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Idempotency-Key": key },
-          body: JSON.stringify({ amount_rupees: amount, reference: ref }),
-        });
-        selectedWalletId = accountId;
-        pushToast({
-          title: `Added ₹${tx.amount_rupees} to @${accountId}`,
-          badgeText: "Executed",
-          badgeType: "success",
-          txId: tx.tx_id,
-          detail: `New balance: ₹${tx.to_balance_rupees}`,
-          rawJson: tx,
-        });
-        await refreshAll();
-      } catch (err) {
-        pushToast({
-          title: "Top-Up Failed",
-          badgeText: "Error",
-          badgeType: "error",
-          detail: err.message,
-          rawJson: err.payload || null,
-        });
-      } finally {
-        setButtonBusy("topupBtn", false, "", "Add Funds");
-      }
-    }
-
-    async function sendPayment(simulateRetry) {
-      const from = document.getElementById("payFrom").value;
-      const to = document.getElementById("payTo").value;
-      const amount = parseFloat(document.getElementById("payAmount").value);
-      const ref = document.getElementById("payRef").value.trim() || "Payment";
-      const key = genKey("pay");
-
-      const opts = {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": key },
-        body: JSON.stringify({ from_account_id: from, to_account_id: to, amount_rupees: amount, reference: ref }),
-      };
-
-      if (simulateRetry) {
-        setButtonBusy("retryBtn", true, "Sending 2× Same Key...", "Simulate Retry (2× Same Key)");
-      } else {
-        setButtonBusy("payBtn", true, "Sending Payment...", "Send Payment");
-      }
-
-      try {
-        const r1 = await api("/api/v1/payments", opts);
-        if (simulateRetry) {
-          const r2 = await api("/api/v1/payments", opts);
-          pushToast({
-            title: `Retry Deduplicated (₹${r1.amount_rupees})`,
-            badgeText: r2.idempotent_replay ? "Idempotent Replay" : "Executed",
-            badgeType: r2.idempotent_replay ? "replay" : "success",
-            txId: r2.tx_id,
-            detail: `Request #1 executed (replay=${r1.idempotent_replay}); Request #2 returned cached tx_id with zero double-charge.`,
-            rawJson: { request_1: r1, request_2: r2 },
-          });
-        } else {
-          pushToast({
-            title: `Paid ₹${r1.amount_rupees} (@${from} → @${to})`,
-            badgeText: r1.idempotent_replay ? "Idempotent Replay" : "Executed",
-            badgeType: r1.idempotent_replay ? "replay" : "success",
-            txId: r1.tx_id,
-            detail: `From balance: ₹${r1.from_balance_rupees}`,
-            rawJson: r1,
-          });
-        }
-        selectedWalletId = from;
-        await refreshAll();
-      } catch (err) {
-        pushToast({
-          title: "Payment Rejected",
-          badgeText: "Error",
-          badgeType: "error",
-          detail: err.message,
-          rawJson: err.payload || null,
-        });
-      } finally {
-        if (simulateRetry) {
-          setButtonBusy("retryBtn", false, "", "Simulate Retry (2× Same Key)");
-        } else {
-          setButtonBusy("payBtn", false, "", "Send Payment");
-        }
-      }
-    }
-
-    async function runConcurrentStorm() {
-      const from = document.getElementById("payFrom").value;
-      const to = document.getElementById("payTo").value;
-      const amount = parseFloat(document.getElementById("payAmount").value);
-
-      setButtonBusy("stormBtn", true, "Executing 20 concurrent requests...", "20× Concurrent Storm");
-      try {
-        const tasks = Array.from({ length: 20 }, (_, i) =>
-          fetch("/api/v1/payments", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Idempotency-Key": genKey(`storm_${i}`) },
-            body: JSON.stringify({
-              from_account_id: from,
-              to_account_id: to,
-              amount_rupees: amount,
-              reference: `Concurrent Storm #${i + 1}`,
-            }),
-          }).then(async res => ({ ok: res.ok, status: res.status, body: await res.json().catch(() => ({})) }))
-        );
-
-        const results = await Promise.all(tasks);
-        const succeeded = results.filter(r => r.ok).length;
-        const rejected = results.length - succeeded;
-        const audit = await api("/api/v1/audit/reconcile");
-
-        pushToast({
-          title: `20× Concurrent Storm Complete`,
-          badgeText: audit.status === "PASSED" ? "Audit: BALANCED" : "Audit: DRIFT",
-          badgeType: audit.status === "PASSED" ? "success" : "error",
-          detail: `Succeeded: ${succeeded} • Rejected: ${rejected} • Global ledger sum: ${audit.global_ledger_sum_paise} paise`,
-          rawJson: { succeeded, rejected, audit, sample_responses: results.slice(0, 3) },
-        });
-        selectedWalletId = from;
-        await refreshAll();
-      } catch (err) {
-        pushToast({
-          title: "Concurrent Storm Failed",
-          badgeText: "Error",
-          badgeType: "error",
-          detail: err.message,
-        });
-      } finally {
-        setButtonBusy("stormBtn", false, "", "20× Concurrent Storm");
-      }
-    }
-
-    async function refreshAll() {
-      await loadWallets();
-      await loadHistory();
-      await loadReconcile();
-    }
-
-    refreshAll();
-  </script>
+  <script src="/frontend/app.js"></script>
 </body>
 </html>
