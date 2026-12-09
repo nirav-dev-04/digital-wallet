@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 """
 
 
-def init_db(db_path: str | None = None, seed_demo: bool = True) -> None:
+def init_db(db_path: str | None = None, seed_demo: bool = True, seed_sample_txns: bool = False) -> None:
     """Initialize database schema and ensure the system bank settlement account exists."""
     conn = get_connection(db_path)
     try:
@@ -134,3 +134,29 @@ def init_db(db_path: str | None = None, seed_demo: bool = True) -> None:
         raise
     finally:
         conn.close()
+
+    if seed_sample_txns:
+        _seed_initial_transactions(db_path)
+
+
+def _seed_initial_transactions(db_path: str | None = None) -> None:
+    """Seed realistic balanced transactions once if the ledger is empty."""
+    conn = get_connection(db_path)
+    try:
+        count = conn.execute("SELECT COUNT(*) AS cnt FROM transactions").fetchone()["cnt"]
+    finally:
+        conn.close()
+    if count > 0:
+        return
+
+    from backend.models import PaymentRequest, TopUpRequest
+    from backend.service import top_up_wallet, transfer_funds
+
+    top_up_wallet("nirav", TopUpRequest(amount_rupees=2500.00, reference="HDFC UPI Top-Up"), "seed-topup-nirav", db_path=db_path)
+    top_up_wallet("kunj", TopUpRequest(amount_rupees=1200.00, reference="ICICI IMPS Top-Up"), "seed-topup-kunj", db_path=db_path)
+    top_up_wallet("pranav", TopUpRequest(amount_rupees=1800.00, reference="SBI NetBanking Top-Up"), "seed-topup-pranav", db_path=db_path)
+
+    transfer_funds(PaymentRequest(from_account_id="nirav", to_account_id="chai_shop", amount_rupees=140.00, reference="Chai & Maskabun"), "seed-pay-1", db_path=db_path)
+    transfer_funds(PaymentRequest(from_account_id="nirav", to_account_id="kunj", amount_rupees=450.00, reference="Dinner Split"), "seed-pay-2", db_path=db_path)
+    transfer_funds(PaymentRequest(from_account_id="kunj", to_account_id="pranav", amount_rupees=300.00, reference="Movie Tickets"), "seed-pay-3", db_path=db_path)
+    transfer_funds(PaymentRequest(from_account_id="pranav", to_account_id="chai_shop", amount_rupees=95.00, reference="Cold Coffee & Sandwich"), "seed-pay-4", db_path=db_path)

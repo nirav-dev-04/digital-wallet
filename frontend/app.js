@@ -377,7 +377,9 @@ function renderLedgerRowsHtml(entries) {
     const keyStr = String(e.idempotency_key || "");
     const shortKey = keyStr.length > 16 ? `${keyStr.slice(0, 14)}…` : keyStr;
     const amountPaise = Math.abs(Number(e.delta_paise || 0));
-    const balAfterPaise = Math.round(parseFloat(e.balance_after_rupees) * 100);
+    const balAfterPaise = typeof e.balance_after_paise === "number"
+      ? e.balance_after_paise
+      : Math.round(parseFloat(e.balance_after_rupees) * 100);
     return `
       <tr class="ledger-row-enter hover:bg-[#F8FAFC] transition-colors" style="animation-delay: ${Math.min(idx * 20, 140)}ms">
         <td class="py-3 pl-6 pr-3 font-mono text-[11px] text-[#0F172A] whitespace-nowrap">${escapeHtml(e.tx_type)}</td>

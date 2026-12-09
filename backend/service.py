@@ -366,6 +366,7 @@ def get_wallet_history(account_id: str, limit: int = 50, db_path: str | None = N
                 "counterparty": r["to_account_id"] if r["entry_type"] == "DEBIT" else r["from_account_id"],
                 "delta_paise": r["delta_paise"],
                 "amount_rupees": paise_to_rupees_str(abs(r["delta_paise"])),
+                "balance_after_paise": r["balance_after_paise"],
                 "balance_after_rupees": paise_to_rupees_str(r["balance_after_paise"]),
                 "reference": r["reference"],
                 "idempotency_key": r["idempotency_key"],

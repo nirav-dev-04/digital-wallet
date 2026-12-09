@@ -30,7 +30,7 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "frontend"
 def create_app(db_path: str | None = None, seed_demo: bool = True) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        init_db(db_path=db_path, seed_demo=seed_demo)
+        init_db(db_path=db_path, seed_demo=seed_demo, seed_sample_txns=seed_demo and db_path is None)
         yield
 
     application = FastAPI(
