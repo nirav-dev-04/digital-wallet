@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RupeeVault — Digital Wallet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">₹</div>
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight">RupeeVault</h1>
+          <p class="text-xs text-slate-400">Double-Entry Ledger • Idempotent Payments • Concurrency-Safe</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="reconcileBadge" onclick="loadReconcile()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-700 hover:border-slate-500 transition">
+          Checking Audit...
+        </button>
+        <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          API Docs (/docs)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Column: Wallets & Create Wallet -->
+    <section class="lg:col-span-4 space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Wallets</h2>
+          <button onclick="refreshAll()" class="text-xs text-emerald-400 hover:underline">Refresh</button>
+        </div>
+        <div id="walletsList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Create Wallet</h2>
+        <form onsubmit="createWallet(event)" class="space-y-3">
+          <input id="newId" required placeholder="Account ID (e.g. ravi_99)" pattern="^[a-zA-Z0-9_-]+$"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
+          <input id="newName" required placeholder="Owner / Shop Name"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
+          <select id="newType"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-emerald-500">
+            <option value="USER">USER</option>
+            <option value="SHOP">SHOP</option>
+          </select>
+          <button type="submit"
+            class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-medium transition">
+            Create Wallet
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Middle/Right Column: Top-Up, Pay, Stress Demo & Ledger -->
+    <section class="lg:col-span-8 space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Add Money (Bank -> Wallet) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Add Money (From Bank)</h2>
+          <form onsubmit="topUp(event)" class="space-y-3">
+            <select id="topupAccount" required
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm"></select>
+            <input id="topupAmount" type="number" step="0.01" min="0.01" value="500" required placeholder="Amount (₹)"
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+            <input id="topupRef" value="UPI Bank Top-Up" placeholder="Reference"
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+            <button type="submit"
+              class="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-sm font-medium transition">
+              Add Money to Wallet
+            </button>
+          </form>
+        </div>
+
+        <!-- Pay User or Shop -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Pay User / Shop</h2>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] text-slate-400">From</label>
+                <select id="payFrom" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm"></select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">To</label>
+                <select id="payTo" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm"></select>
+              </div>
+            </div>
+            <input id="payAmount" type="number" step="0.01" min="0.01" value="75" placeholder="Amount (₹)"
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+            <input id="payRef" value="Chai & Samosa" placeholder="Reference note"
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+            <div class="grid grid-cols-1 gap-2">
+              <button onclick="sendPayment(false)"
+                class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-medium transition">
+                Pay Now
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="sendPayment(true)" title="Sends the exact same Idempotency-Key twice"
+                  class="py-1.5 px-2 rounded-lg bg-amber-600/20 border border-amber-500/40 text-amber-300 hover:bg-amber-600/30 text-xs font-medium transition">
+                  Simulate Retry (2× Same Key)
+                </button>
+                <button onclick="runConcurrentStorm()" title="Fires 20 parallel payments at once"
+                  class="py-1.5 px-2 rounded-lg bg-purple-600/20 border border-purple-500/40 text-purple-300 hover:bg-purple-600/30 text-xs font-medium transition">
+                  20× Concurrent Storm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Log Banner -->
+      <div id="eventLog" class="hidden rounded-xl border p-3 text-xs font-mono whitespace-pre-wrap"></div>
+
+      <!-- Ledger History -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
+              Double-Entry Ledger &amp; Traceability
+            </h2>
+            <p id="historySubtitle" class="text-xs text-slate-400">Select a wallet on the left to inspect every rupee</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-slate-800 text-slate-400">
+              <tr>
+                <th class="py-2 pr-3">Type</th>
+                <th class="py-2 pr-3">Entry</th>
+                <th class="py-2 pr-3">Counterparty</th>
+                <th class="py-2 pr-3">Amount</th>
+                <th class="py-2 pr-3">Balance After</th>
+                <th class="py-2 pr-3">Reference</th>
+                <th class="py-2">Idempotency Key</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let wallets = [];
+    let selectedWalletId = "alice";
+
+    function genKey(prefix = "req") {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function showLog(msg, kind = "info") {
+      const el = document.getElementById("eventLog");
+      const styles = {
+        info: "bg-slate-900 border-slate-700 text-slate-200",
+        success: "bg-emerald-950/60 border-emerald-700/60 text-emerald-300",
+        warn: "bg-amber-950/60 border-amber-700/60 text-amber-300",
+        error: "bg-rose-950/60 border-rose-700/60 text-rose-300",
+      };
+      el.className = `rounded-xl border p-3 text-xs font-mono whitespace-pre-wrap ${styles[kind] || styles.info}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadWallets() {
+      wallets = await api("/api/v1/wallets");
+      if (!wallets.find(w => w.account_id === selectedWalletId) && wallets.length > 0) {
+        selectedWalletId = wallets[0].account_id;
+      }
+
+      const listEl = document.getElementById("walletsList");
+      listEl.innerHTML = wallets.map(w => {
+        const active = w.account_id === selectedWalletId;
+        const badge = w.account_type === "SHOP"
+          ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+          : "bg-sky-500/20 text-sky-300 border-sky-500/30";
+        return `
+          <button onclick="selectWallet('${w.account_id}')"
+            class="w-full text-left p-3 rounded-lg border transition flex items-center justify-between ${
+              active ? "bg-slate-800/90 border-emerald-500/70" : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+            }">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-medium text-sm">${w.owner_name}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border ${badge}">${w.account_type}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono">@${w.account_id}</div>
+            </div>
+            <div class="text-right font-mono font-semibold text-emerald-400">₹${w.balance_rupees}</div>
+          </button>
+        `;
+      }).join("");
+
+      const optionsHtml = wallets.map(w => `<option value="${w.account_id}">${w.owner_name} (@${w.account_id})</option>`).join("");
+      const prevTopup = document.getElementById("topupAccount").value;
+      const prevFrom = document.getElementById("payFrom").value;
+      const prevTo = document.getElementById("payTo").value;
+
+      document.getElementById("topupAccount").innerHTML = optionsHtml;
+      document.getElementById("payFrom").innerHTML = optionsHtml;
+      document.getElementById("payTo").innerHTML = optionsHtml;
+
+      if (prevTopup) document.getElementById("topupAccount").value = prevTopup;
+      if (prevFrom) document.getElementById("payFrom").value = prevFrom;
+      if (prevTo) document.getElementById("payTo").value = prevTo;
+      else if (wallets.length > 1) document.getElementById("payTo").value = wallets[wallets.length - 1].account_id;
+    }
+
+    async function selectWallet(id) {
+      selectedWalletId = id;
+      await loadWallets();
+      await loadHistory();
+    }
+
+    async function loadHistory() {
+      if (!selectedWalletId) return;
+      const data = await api(`/api/v1/wallets/${selectedWalletId}/history`);
+      document.getElementById("historySubtitle").textContent =
+        `Showing ledger for ${data.wallet.owner_name} (@${data.wallet.account_id}) — Current Balance: ₹${data.wallet.balance_rupees}`;
+
+      const tbody = document.getElementById("historyBody");
+      if (data.entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No transactions yet</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.entries.map(e => {
+        const isCredit = e.entry_type === "CREDIT";
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2 pr-3 font-mono text-slate-300">${e.tx_type}</td>
+            <td class="py-2 pr-3">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                isCredit ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
+              }">${e.entry_type}</span>
+            </td>
+            <td class="py-2 pr-3 font-mono text-slate-300">${e.counterparty}</td>
+            <td class="py-2 pr-3 font-mono font-semibold ${isCredit ? "text-emerald-400" : "text-rose-400"}">
+              ${isCredit ? "+" : "-"}₹${e.amount_rupees}
+            </td>
+            <td class="py-2 pr-3 font-mono text-slate-200">₹${e.balance_after_rupees}</td>
+            <td class="py-2 pr-3 text-slate-400">${e.reference || "-"}</td>
+            <td class="py-2 font-mono text-[10px] text-slate-500">${e.idempotency_key}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadReconcile() {
+      const r = await api("/api/v1/audit/reconcile");
+      const badge = document.getElementById("reconcileBadge");
+      if (r.status === "PASSED") {
+        badge.className = "px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+        badge.textContent = `Audit: PASSED • Bank Inflow ₹${r.total_bank_inflow_rupees} = Wallets ₹${r.total_wallet_balances_rupees}`;
+      } else {
+        badge.className = "px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/15 border border-rose-500/40 text-rose-300";
+        badge.textContent = `Audit: FAILED`;
+      }
+    }
+
+    async function createWallet(e) {
+      e.preventDefault();
+      try {
+        const w = await api("/api/v1/wallets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            account_id: document.getElementById("newId").value.trim(),
+            owner_name: document.getElementById("newName").value.trim(),
+            account_type: document.getElementById("newType").value,
+          }),
+        });
+        selectedWalletId = w.account_id;
+        e.target.reset();
+        showLog(`Created ${w.account_type} wallet @${w.account_id}`, "success");
+        await refreshAll();
+      } catch (err) {
+        showLog(`Create wallet failed: ${err.message}`, "error");
+      }
+    }
+
+    async function topUp(e) {
+      e.preventDefault();
+      const accountId = document.getElementById("topupAccount").value;
+      const amount = parseFloat(document.getElementById("topupAmount").value);
+      const ref = document.getElementById("topupRef").value;
+      const key = genKey("topup");
+      try {
+        const tx = await api(`/api/v1/wallets/${accountId}/topup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+          body: JSON.stringify({ amount_rupees: amount, reference: ref }),
+        });
+        selectedWalletId = accountId;
+        showLog(`Top-up ₹${tx.amount_rupees} -> @${accountId} succeeded (tx=${tx.tx_id})`, "success");
+        await refreshAll();
+      } catch (err) {
+        showLog(`Top-up failed: ${err.message}`, "error");
+      }
+    }
+
+    async function sendPayment(simulateRetry) {
+      const from = document.getElementById("payFrom").value;
+      const to = document.getElementById("payTo").value;
+      const amount = parseFloat(document.getElementById("payAmount").value);
+      const ref = document.getElementById("payRef").value;
+      const key = genKey("pay");
+      const opts = {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+        body: JSON.stringify({ from_account_id: from, to_account_id: to, amount_rupees: amount, reference: ref }),
+      };
+
+      try {
+        const r1 = await api("/api/v1/payments", opts);
+        if (simulateRetry) {
+          const r2 = await api("/api/v1/payments", opts);
+          showLog(
+            `IDEMPOTENCY TEST (Key: ${key})\n` +
+            `• Request #1: charged ₹${r1.amount_rupees} | idempotent_replay=${r1.idempotent_replay} | tx=${r1.tx_id}\n` +
+            `• Request #2: SAME tx=${r2.tx_id} | idempotent_replay=${r2.idempotent_replay} (NO double-charge!)`,
+            "warn"
+          );
+        } else {
+          showLog(`Paid ₹${r1.amount_rupees} from @${from} -> @${to} (tx=${r1.tx_id})`, "success");
+        }
+        selectedWalletId = from;
+        await refreshAll();
+      } catch (err) {
+        showLog(`Payment failed: ${err.message}`, "error");
+      }
+    }
+
+    async function runConcurrentStorm() {
+      const from = document.getElementById("payFrom").value;
+      const to = document.getElementById("payTo").value;
+      const amount = parseFloat(document.getElementById("payAmount").value);
+      const tasks = Array.from({ length: 20 }, (_, i) =>
+        fetch("/api/v1/payments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": genKey(`storm_${i}`) },
+          body: JSON.stringify({ from_account_id: from, to_account_id: to, amount_rupees: amount, reference: `Storm #${i + 1}` }),
+        }).then(async res => ({ ok: res.ok, body: await res.json() }))
+      );
+      const results = await Promise.all(tasks);
+      const succeeded = results.filter(r => r.ok).length;
+      const rejected = results.length - succeeded;
+      const audit = await api("/api/v1/audit/reconcile");
+      showLog(
+        `CONCURRENCY STORM (20 parallel ₹${amount} payments @${from} -> @${to}):\n` +
+        `• Succeeded: ${succeeded} | Rejected (Insufficient balance): ${rejected}\n` +
+        `• End-of-Day Reconciliation: ${audit.status} (global ledger sum = ${audit.global_ledger_sum_paise} paise)`,
+        audit.status === "PASSED" ? "success" : "error"
+      );
+      selectedWalletId = from;
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      await loadWallets();
+      await loadHistory();
+      await loadReconcile();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
