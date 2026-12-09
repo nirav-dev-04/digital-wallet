@@ -405,6 +405,49 @@ function renderLedgerRowsHtml(entries) {
   }).join("");
 }
 
+function renderRecentActivityRowsHtml(entries) {
+  if (entries.length === 0) {
+    return `
+      <div class="py-10 px-6 text-center">
+        <div class="text-sm font-medium text-[#0F172A]">No recent activity</div>
+        <p class="text-xs text-[#64748B] mt-1">Add bank funds or send a payment to see activity here.</p>
+      </div>
+    `;
+  }
+
+  return entries.map((e, idx) => {
+    const isCredit = e.entry_type === "CREDIT";
+    const amountPaise = Math.abs(Number(e.delta_paise || 0));
+    const balAfterPaise = typeof e.balance_after_paise === "number"
+      ? e.balance_after_paise
+      : Math.round(parseFloat(e.balance_after_rupees) * 100);
+    return `
+      <div class="ledger-row-enter px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors" style="animation-delay: ${Math.min(idx * 25, 125)}ms">
+        <div class="flex items-center gap-3 min-w-0">
+          ${isCredit ? CREDIT_ILLUSTRATION_SVG : DEBIT_ILLUSTRATION_SVG}
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-medium text-[#0F172A] truncate">${escapeHtml(e.reference || e.tx_type)}</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                isCredit ? "bg-[#ECFDF5] text-[#059669]" : "bg-[#FEF2F2] text-[#DC2626]"
+              }">${escapeHtml(e.entry_type)}</span>
+            </div>
+            <div class="text-[11px] font-mono text-[#64748B] truncate mt-0.5">@${escapeHtml(e.counterparty)} • ${escapeHtml(e.tx_type)}</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-sm font-mono font-semibold tabular-nums ${isCredit ? "text-[#059669]" : "text-[#DC2626]"}">
+            ${isCredit ? "+" : "-"}${formatRupees(amountPaise)}
+          </div>
+          <div class="text-[11px] font-mono tabular-nums text-[#64748B] mt-0.5">
+            Bal: ${formatRupees(balAfterPaise)}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
 function renderOverviewRoute(wallet) {
   const { creditsPaise, debitsPaise } = getLedgerTotals();
   const card = getCardMeta(wallet.account_id);
@@ -470,31 +513,19 @@ function renderOverviewRoute(wallet) {
       </div>
     </div>
 
-    <!-- Recent Activity -->
+    <!-- Recent Activity (Zero-Overflow Clean Feed) -->
     <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
-        <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Recent Activity</h2>
+        <div>
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Recent Activity</h2>
+          <p class="text-xs text-[#64748B] mt-0.5">Latest 5 settled entries for @${escapeHtml(wallet.account_id)}</p>
+        </div>
         <button onclick="navigate(event, '/ledger')" class="text-xs font-medium text-[#0F172A] hover:underline">
           View Full Ledger →
         </button>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-            <tr>
-              <th class="py-3 pl-6 pr-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Type</th>
-              <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Entry</th>
-              <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Counterparty</th>
-              <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] text-right">Amount</th>
-              <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] text-right">Balance After</th>
-              <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Reference</th>
-              <th class="py-3 pl-3 pr-6 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Idempotency Key</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[#E2E8F0] text-xs">
-            ${renderLedgerRowsHtml(recent)}
-          </tbody>
-        </table>
+      <div class="divide-y divide-[#E2E8F0]">
+        ${renderRecentActivityRowsHtml(recent)}
       </div>
     </div>
   `;
