@@ -1,6 +1,8 @@
 # RupeeVault — Digital Wallet Service
 
-A concurrency-safe, idempotent **Digital Wallet** with an immutable **double-entry ledger**, built for exact rupee traceability and zero double-spending under unreliable mobile networks.
+A concurrency-safe, idempotent **Digital Wallet** with an immutable **double-entry ledger**, multi-route fintech UI, virtual debit/credit cards, and automated end-of-day reconciliation—built for exact rupee traceability and zero double-spending under unreliable mobile networks.
+
+![RupeeVault Overview Dashboard](docs/screenshots/overview.jpg)
 
 ---
 
@@ -21,15 +23,18 @@ A concurrency-safe, idempotent **Digital Wallet** with an immutable **double-ent
 digital-wallet/
 ├── backend/
 │   ├── __init__.py
-│   ├── db.py          # SQLite WAL setup, schema constraints, ordered account locks
+│   ├── db.py          # SQLite WAL setup, schema constraints, ordered locks, demo seed
 │   ├── models.py      # Pydantic schemas + exact Decimal -> integer paise conversion
-│   ├── service.py     # Double-entry ledger, idempotency store, reconciliation audit
-│   └── main.py        # FastAPI routes + serves frontend UI & Swagger /docs
+│   ├── service.py     # Double-entry ledger, idempotency store, trace & reconciliation
+│   └── main.py        # FastAPI routes, request timing middleware, error handlers, UI serving
 ├── frontend/
-│   ├── index.html     # Multi-route fintech UI (Overview, Cards, Transfers, Ledger, Audit)
-│   └── app.js         # Client-side router, virtual cards, CSV export & toast stack
+│   ├── index.html     # Multi-route fintech dashboard shell
+│   └── app.js         # Client router, Virtual Debit/Credit Cards, CSV export, toast stack
 ├── tests/
-│   └── test_wallet.py # Unit, idempotency, overdraft & multi-threaded concurrency tests
+│   └── test_wallet.py # 7 automated tests (unit, idempotency, overdraft, 30-thread race & deadlock)
+├── docs/
+│   └── screenshots/   # UI screenshots embedded in README
+├── pytest.ini
 ├── requirements.txt
 └── README.md
 ```
@@ -42,7 +47,7 @@ digital-wallet/
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Run the automated test suite (includes 30-thread race & deadlock tests)
+# 2. Run the automated test suite (7 tests incl. 30-thread race & 40-transfer deadlock tests)
 pytest -v
 
 # 3. Start the server
@@ -50,6 +55,23 @@ uvicorn backend.main:app --reload
 ```
 
 Open **http://127.0.0.1:8000** for the interactive Wallet UI (or **http://127.0.0.1:8000/docs** for Swagger API docs).
+
+### Pre-Seeded Demo Accounts
+On first startup, the service seeds balanced double-entry demo data so every view works immediately:
+- **Nirav Patel** (`@nirav`, `USER`) — `₹1,910.00`
+- **Kunj Shah** (`@kunj`, `USER`) — `₹1,350.00`
+- **Pranav Mehta** (`@pranav`, `USER`) — `₹2,005.00`
+- **Shreeji Chai & Snacks** (`@chai_shop`, `SHOP`) — `₹235.00`
+
+---
+
+## Frontend Modules & Routes
+
+- **`/` (Overview):** Hero balance with animated counter, Total Credits & Debits KPIs, Virtual Card preview, and Recent Activity feed.
+- **`/cards` (Virtual Cards):** Interactive Platinum Debit & Virtual Credit cards with reveal/hide number & CVV, freeze/unfreeze toggle, copy card number, and direct **Pay with Virtual Card**.
+- **`/transfers` (Transfers & Stress Lab):** Add Bank Funds, Send P2P/Shop Payment, **Simulate Retry (2× Same Key)**, and **20× Concurrent Storm** stress test.
+- **`/ledger` (Ledger & Statements):** Searchable, filterable (`All` / `Credits` / `Debits`) double-entry ledger with click-to-copy `Idempotency-Key` chips and **Export CSV**.
+- **`/audit` (System Audit):** Live 5-invariant end-of-day reconciliation dashboard.
 
 ---
 
@@ -72,5 +94,5 @@ Open **http://127.0.0.1:8000** for the interactive Wallet UI (or **http://127.0.
 - `POST /api/v1/wallets/{account_id}/topup` — Add money from bank (`Idempotency-Key` required)
 - `POST /api/v1/payments` — Pay another user or shop (`Idempotency-Key` required)
 - `GET /api/v1/wallets/{account_id}/history` — View double-entry ledger history
-- `GET /api/v1/transactions/{tx_id}` — Trace a single transaction and its DEBIT/CREDIT pair
+- `GET /api/v1/transactions/{tx_id}` — Trace a single transaction and its `DEBIT`/`CREDIT` pair
 - `GET /api/v1/audit/reconcile` — Run end-of-day traceability & invariant check
