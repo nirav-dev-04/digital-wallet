@@ -17,6 +17,24 @@ A concurrency-safe, idempotent **Digital Wallet** with an immutable **double-ent
 
 ---
 
+## Architecture & Atomic Payment Flow
+
+```mermaid
+flowchart LR
+    Client["Web UI / API Client<br/>(Idempotency-Key + Payload)"] --> API["FastAPI + Middleware<br/>(X-Request-Id, Validation)"]
+    API --> Lock["Ordered Account Locks<br/>(Sorted account_id: No Deadlocks)"]
+    Lock --> Tx["SQLite WAL: BEGIN IMMEDIATE"]
+    Tx --> Idem{"Idempotency-Key<br/>Exists?"}
+    Idem -- "Yes (Same Hash)" --> Replay["Return Cached tx_id<br/>(idempotent_replay: true)"]
+    Idem -- "Yes (Different Hash)" --> Conflict["409 Conflict"]
+    Idem -- "No" --> Bal{"balance >= amount?"}
+    Bal -- "No" --> Reject["400 Insufficient Balance"]
+    Bal -- "Yes" --> Ledger["Write 1 Transaction +<br/>2 Ledger Entries (DEBIT & CREDIT)<br/>+ Update Balances + Save Key"]
+    Ledger --> Audit["GET /api/v1/audit/reconcile<br/>(SUM(delta) == 0)"]
+```
+
+---
+
 ## Project Structure
 
 ```text
@@ -69,7 +87,7 @@ On first startup, the service seeds balanced double-entry demo data so every vie
 
 - **`/` (Overview):** Hero balance with animated counter, Total Credits & Debits KPIs, Virtual Card preview, and Recent Activity feed.
 - **`/cards` (Virtual Cards):** Interactive Platinum Debit & Virtual Credit cards with reveal/hide number & CVV, freeze/unfreeze toggle, copy card number, and direct **Pay with Virtual Card**.
-- **`/transfers` (Transfers & Stress Lab):** Add Bank Funds, Send P2P/Shop Payment, **Simulate Retry (2× Same Key)**, and **20× Concurrent Storm** stress test.
+- **`/transfers` (Transfers & Stress Lab):** Add Bank Funds, Send P2P/Shop Payment, **Simulate Retry (2× Same Key)**, **Test 409 Conflict**, and **20× Concurrent Storm** stress test.
 - **`/ledger` (Ledger & Statements):** Searchable, filterable (`All` / `Credits` / `Debits`) double-entry ledger with click-to-copy `Idempotency-Key` chips and **Export CSV**.
 - **`/audit` (System Audit):** Live 5-invariant end-of-day reconciliation dashboard.
 
