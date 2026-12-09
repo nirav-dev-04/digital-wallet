@@ -26,7 +26,8 @@ digital-wallet/
 │   ├── service.py     # Double-entry ledger, idempotency store, reconciliation audit
 │   └── main.py        # FastAPI routes + serves frontend UI & Swagger /docs
 ├── frontend/
-│   └── index.html     # Live demo dashboard (Top-Up, Pay, Retry Simulator, 20x Storm)
+│   ├── index.html     # Multi-route fintech UI (Overview, Cards, Transfers, Ledger, Audit)
+│   └── app.js         # Client-side router, virtual cards, CSV export & toast stack
 ├── tests/
 │   └── test_wallet.py # Unit, idempotency, overdraft & multi-threaded concurrency tests
 ├── requirements.txt
@@ -71,4 +72,5 @@ Open **http://127.0.0.1:8000** for the interactive Wallet UI (or **http://127.0.
 - `POST /api/v1/wallets/{account_id}/topup` — Add money from bank (`Idempotency-Key` required)
 - `POST /api/v1/payments` — Pay another user or shop (`Idempotency-Key` required)
 - `GET /api/v1/wallets/{account_id}/history` — View double-entry ledger history
+- `GET /api/v1/transactions/{tx_id}` — Trace a single transaction and its DEBIT/CREDIT pair
 - `GET /api/v1/audit/reconcile` — Run end-of-day traceability & invariant check

@@ -8,7 +8,10 @@ import threading
 from contextlib import contextmanager
 from typing import Iterator
 
-DEFAULT_DB_PATH = os.environ.get("WALLET_DB_PATH", "wallet.db")
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB_PATH = os.environ.get("WALLET_DB_PATH", str(PROJECT_ROOT / "wallet.db"))
 
 # Per-account lock registry to serialize overlapping transfers in sorted account_id order
 # (prevents deadlocks when A->B and B->A execute concurrently).
@@ -111,9 +114,10 @@ def init_db(db_path: str | None = None, seed_demo: bool = True) -> None:
         )
         if seed_demo:
             demo_accounts = [
-                ("alice", "Alice", "USER"),
-                ("bob", "Bob", "USER"),
-                ("chai_shop", "Chai & Snacks Shop", "SHOP"),
+                ("nirav", "Nirav Patel", "USER"),
+                ("kunj", "Kunj Shah", "USER"),
+                ("pranav", "Pranav Mehta", "USER"),
+                ("chai_shop", "Shreeji Chai & Snacks", "SHOP"),
             ]
             for aid, name, atype in demo_accounts:
                 conn.execute(

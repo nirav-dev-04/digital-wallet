@@ -378,6 +378,38 @@ def get_wallet_history(account_id: str, limit: int = 50, db_path: str | None = N
         conn.close()
 
 
+def get_transaction_trace(tx_id: str, db_path: str | None = None) -> dict[str, Any]:
+    """Return a transaction along with both its DEBIT and CREDIT double-entry ledger rows."""
+    conn = get_connection(db_path)
+    try:
+        tx = conn.execute("SELECT * FROM transactions WHERE tx_id = ?", (tx_id,)).fetchone()
+        if not tx:
+            raise HTTPException(status_code=404, detail=f"Transaction '{tx_id}' not found")
+        entries = conn.execute(
+            """
+            SELECT entry_id, account_id, entry_type, delta_paise, balance_after_paise, created_at
+            FROM ledger_entries
+            WHERE tx_id = ?
+            ORDER BY entry_type ASC
+            """,
+            (tx_id,),
+        ).fetchall()
+        return {
+            "tx_id": tx["tx_id"],
+            "tx_type": tx["tx_type"],
+            "from_account_id": tx["from_account_id"],
+            "to_account_id": tx["to_account_id"],
+            "amount_paise": tx["amount_paise"],
+            "amount_rupees": paise_to_rupees_str(tx["amount_paise"]),
+            "reference": tx["reference"],
+            "idempotency_key": tx["idempotency_key"],
+            "created_at": tx["created_at"],
+            "ledger_entries": [dict(e) for e in entries],
+        }
+    finally:
+        conn.close()
+
+
 def reconcile_system(db_path: str | None = None) -> dict[str, Any]:
     """End-of-day traceability & double-entry invariant check."""
     conn = get_connection(db_path)
