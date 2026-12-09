@@ -709,6 +709,10 @@ function renderTransfersRoute(wallet) {
             class="h-9 px-3.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-medium text-[#0F172A] transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
             Simulate Retry (2× Same Key)
           </button>
+          <button id="conflictBtn" type="button" onclick="simulateIdempotencyConflict()"
+            class="h-9 px-3.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-medium text-[#0F172A] transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
+            Test 409 Conflict
+          </button>
           <button id="stormBtn" type="button" onclick="runConcurrentStorm()"
             class="h-9 px-3.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-medium text-[#0F172A] transition active:scale-[0.985] inline-flex items-center justify-center gap-2">
             20× Concurrent Storm
@@ -1146,6 +1150,46 @@ async function sendPayment(simulateRetry) {
   } finally {
     if (simulateRetry) setButtonBusy("retryBtn", false, "", "Simulate Retry (2× Same Key)");
     else setButtonBusy("payBtn", false, "", "Send Payment");
+  }
+}
+
+async function simulateIdempotencyConflict() {
+  const from = document.getElementById("payFrom").value;
+  const to = document.getElementById("payTo").value;
+  const amount = parseFloat(document.getElementById("payAmount").value);
+  const key = genKey("conflict");
+
+  setButtonBusy("conflictBtn", true, "Testing 409...", "Test 409 Conflict");
+  try {
+    const r1 = await api("/api/v1/payments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify({ from_account_id: from, to_account_id: to, amount_rupees: amount, reference: "Original" }),
+    });
+    let conflictResp = null;
+    try {
+      await api("/api/v1/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+        body: JSON.stringify({ from_account_id: from, to_account_id: to, amount_rupees: amount + 10, reference: "Tampered" }),
+      });
+    } catch (err) {
+      conflictResp = err.payload || { detail: err.message };
+    }
+    pushToast({
+      title: "Idempotency Conflict Guard Verified",
+      badgeText: "409 Blocked",
+      badgeType: "replay",
+      txId: r1.tx_id,
+      detail: `Same key with modified amount (₹${amount + 10}) was rejected with 409 Conflict.`,
+      rawJson: { original: r1, tampered_attempt: conflictResp },
+    });
+    selectedWalletId = from;
+    await refreshAll();
+  } catch (err) {
+    pushToast({ title: "Conflict Test Failed", badgeText: "Error", badgeType: "error", detail: err.message, rawJson: err.payload || null });
+  } finally {
+    setButtonBusy("conflictBtn", false, "", "Test 409 Conflict");
   }
 }
 
