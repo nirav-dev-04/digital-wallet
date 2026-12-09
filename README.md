@@ -6,7 +6,7 @@ A concurrency-safe, idempotent **Digital Wallet** with an immutable **double-ent
 
 ---
 
-## Design Note: Scaling to 10M Users & 2,000 Payments/sec
+## Deliverable 1 — Design Note (10M Users & 2,000 Payments/sec)
 
 - **Sharded Ledger & Ordered Locking (ACID + Saga):** Partition wallets across PostgreSQL shards by `account_id`. Same-shard transfers run in a single ACID transaction locking rows in deterministic sorted `account_id` order (`SELECT ... FOR UPDATE`) to prevent deadlocks; cross-shard transfers use a reserve-and-commit Saga with a transactional outbox so no partial state or negative balance can ever leak.
 - **Two-Tier Idempotency (Redis + Durable DB Constraint):** Absorb mobile network retries at the API edge using a Redis cluster keyed by `(scope, Idempotency-Key)` (24h TTL, returning cached responses in <2 ms), backed by a durable unique `(scope, idempotency_key)` constraint and SHA-256 payload hash inside the ledger transaction to guarantee exactly-once execution and `409 Conflict` on mismatched payloads.
@@ -75,7 +75,7 @@ On first startup, the service seeds balanced double-entry demo data so every vie
 
 ---
 
-## Key Guarantees Implemented
+## Deliverable 2 — Key Guarantees Implemented
 
 | Guarantee | How It Works |
 | :--- | :--- |
